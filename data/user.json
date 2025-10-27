@@ -1,0 +1,26 @@
+[
+  {
+    "id": "admin-001",
+    "name": "Admin User",
+    "email": "admin@docmask.ai",
+    "password": "admin123",
+    "role": "admin",
+    "createdAt": "2025-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "user-001",
+    "name": "Test User",
+    "email": "user@docmask.ai",
+    "password": "user123",
+    "role": "user",
+    "createdAt": "2025-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "user-002",
+    "name": "John Doe",
+    "email": "john@example.com",
+    "password": "password123",
+    "role": "user",
+    "createdAt": "2025-01-01T00:00:00.000Z"
+  }
+]
