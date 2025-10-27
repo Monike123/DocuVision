@@ -1,0 +1,13 @@
+# Core dependencies
+opencv-python==4.8.1.78
+numpy==1.24.3
+
+# YOLOv8 for object detection
+ultralytics==8.0.200
+
+# OCR
+easyocr==1.7.0
+
+# Optional: For better performance
+torch==2.0.1
+torchvision==0.15.2
