@@ -2,7 +2,7 @@ import { type NextRequest, NextResponse } from "next/server"
 import fs from "fs"
 import path from "path"
 
-const USERS_FILE = path.join(process.cwd(), "data", "users.json")
+const USERS_FILE = path.join("/tmp", "users.json")
 
 function ensureDataDir() {
   const dataDir = path.join(process.cwd(), "data")
