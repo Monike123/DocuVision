@@ -12,38 +12,49 @@ function ensureDataDir() {
 }
 
 function getUsers() {
-  ensureDataDir()
-  if (!fs.existsSync(USERS_FILE)) {
-    // Create default admin user
-    const defaultUsers = [
-      {
-        id: "admin-001",
-        name: "Admin User",
-        email: "admin@docmask.ai",
-        password: "admin123", // In production, use hashed passwords
-        role: "admin",
-        createdAt: new Date().toISOString(),
-      },
-    ]
-    fs.writeFileSync(USERS_FILE, JSON.stringify(defaultUsers, null, 2))
-    return defaultUsers
+  try {
+    ensureDataDir()
+    if (!fs.existsSync(USERS_FILE)) {
+      // Create default admin user
+      const defaultUsers = [
+        {
+          id: "admin-001",
+          name: "Admin User",
+          email: "admin@docmask.ai",
+          password: "admin123",
+          role: "admin",
+          createdAt: new Date().toISOString(),
+        },
+      ]
+      fs.writeFileSync(USERS_FILE, JSON.stringify(defaultUsers, null, 2))
+      return defaultUsers
+    }
+    const fileContent = fs.readFileSync(USERS_FILE, "utf-8")
+    return JSON.parse(fileContent)
+  } catch (error) {
+    console.error("[v0] Error reading users file:", error)
+    throw new Error("Failed to read users database")
   }
-  return JSON.parse(fs.readFileSync(USERS_FILE, "utf-8"))
 }
 
 export async function POST(request: NextRequest) {
   try {
-    const { email, password, role } = await request.json()
+    const body = await request.json()
+    const { email, password, role } = body
 
     if (!email || !password) {
       return NextResponse.json({ message: "Email and password are required" }, { status: 400 })
+    }
+
+    if (!role) {
+      return NextResponse.json({ message: "Role is required" }, { status: 400 })
     }
 
     const users = getUsers()
     const user = users.find((u: any) => u.email === email && u.password === password && u.role === role)
 
     if (!user) {
-      return NextResponse.json({ message: "Invalid credentials" }, { status: 401 })
+      return NextResponse.json({ message: "Invalid credentials or role" }, { status: 401 })
     }
 
     const { password: _, ...userWithoutPassword } = user
@@ -52,6 +63,10 @@ export async function POST(request: NextRequest) {
       message: "Login successful",
     })
   } catch (error) {
-    return NextResponse.json({ message: "Internal server error" }, { status: 500 })
+    console.error("[v0] Login error:", error instanceof Error ? error.message : String(error))
+    return NextResponse.json(
+      { message: "Internal server error", error: process.env.NODE_ENV === "development" ? String(error) : undefined },
+      { status: 500 },
+    )
   }
 }
