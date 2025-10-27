@@ -12,16 +12,27 @@ function ensureDataDir() {
 }
 
 function getUsers() {
-  ensureDataDir()
-  if (!fs.existsSync(USERS_FILE)) {
+  try {
+    ensureDataDir()
+    if (!fs.existsSync(USERS_FILE)) {
+      return []
+    }
+    const data = fs.readFileSync(USERS_FILE, "utf-8")
+    return JSON.parse(data)
+  } catch (error) {
+    console.error("[v0] Error reading users file:", error)
     return []
   }
-  return JSON.parse(fs.readFileSync(USERS_FILE, "utf-8"))
 }
 
 function saveUsers(users: any[]) {
-  ensureDataDir()
-  fs.writeFileSync(USERS_FILE, JSON.stringify(users, null, 2))
+  try {
+    ensureDataDir()
+    fs.writeFileSync(USERS_FILE, JSON.stringify(users, null, 2))
+  } catch (error) {
+    console.error("[v0] Error saving users file:", error)
+    throw new Error("Failed to save user data")
+  }
 }
 
 export async function POST(request: NextRequest) {
@@ -30,6 +41,15 @@ export async function POST(request: NextRequest) {
 
     if (!name || !email || !password) {
       return NextResponse.json({ message: "Name, email, and password are required" }, { status: 400 })
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    if (!emailRegex.test(email)) {
+      return NextResponse.json({ message: "Please enter a valid email address" }, { status: 400 })
+    }
+
+    if (password.length < 6) {
+      return NextResponse.json({ message: "Password must be at least 6 characters long" }, { status: 400 })
     }
 
     const users = getUsers()
@@ -57,6 +77,7 @@ export async function POST(request: NextRequest) {
       message: "Account created successfully",
     })
   } catch (error) {
-    return NextResponse.json({ message: "Internal server error" }, { status: 500 })
+    console.error("[v0] Signup error:", error)
+    return NextResponse.json({ message: "Internal server error. Please try again later." }, { status: 500 })
   }
 }
